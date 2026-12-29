@@ -1,0 +1,6 @@
+# For demo.py --live and the training scripts. Score replay only needs NumPy.
+numpy>=2.0,<3
+torch>=2.6,<3
+Pillow>=11.3,<13
+duckdb>=1.2,<3
+matplotlib>=3.8,<4

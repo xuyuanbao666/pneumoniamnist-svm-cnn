@@ -1,0 +1,292 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>胸片分类实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 'Microsoft YaHei UI',sans-serif;color:#182e3f;background:#eef3f6;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1440px,94%);margin:auto}header{background:#102b3d;color:white}
+.flex,header>div,.group,.bar,nav,.legend,footer{display:flex;align-items:center;gap:12px}
+header>div,.bar,footer{justify-content:space-between}header>div{height:76px}
+h1,h2,p{margin:0}h1{font-size:23px;font-weight:650;letter-spacing:1px}h2{font-size:17px}small,.small{font-size:13px;color:#586f81}header small{color:#b9d0dc}
+.logo{color:#5cdfcb;width:38px;height:38px}.dot:before{content:"";display:inline-block;width:7px;height:7px;background:#52dbc6;border-radius:100%;margin-right:7px}
+button,input{font:inherit;color:inherit}button,.file{cursor:pointer;border:1px solid #cfdde5;background:white;border-radius:7px;padding:8px 14px;font-weight:550;white-space:nowrap}
+button:hover,.file:hover{background:#eaf7f6;border-color:#27a491;color:#124840}button:active{transform:translateY(1px)}button:disabled{opacity:.55}
+button.primary,.active{background:#086e67;color:white;border-color:#086e67}header button{background:transparent;color:#d2e2ec;border-color:#4b6575;font-size:13px;padding:6px 12px}
+nav{padding:18px 0;justify-content:space-between;flex-wrap:wrap}.group{gap:7px;flex-wrap:wrap}.id{display:flex;align-items:center;background:white;border:1px solid #cfdde5;padding-left:12px;border-radius:7px;height:42px;color:#53697e}
+input[type=number]{border:none;width:68px;padding-left:6px;font-weight:600;color:#132e42}
+.examples button{font-size:14px;padding:8px 11px}
+.workspace{display:grid;grid-template-columns:1.42fr 1fr;gap:16px}
+section{background:white;border-radius:13px;border:1px solid #d9e4e9;padding:22px;min-width:0}
+.viewer{background:#102533;color:#fff;border-color:#102533;display:flex;flex-direction:column;justify-content:space-between}
+.viewer small,.viewer .small{color:#b0c5d2}.viewer h2{font-size:19px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:15px 0}figure{margin:0}
+canvas,.imgs img{display:block;width:100%;max-width: min(36vh,400px);aspect-ratio:1;margin:auto}
+.frame{background:#050e17;border:1px solid #324756;border-radius:7px;padding:7px;overflow:hidden}
+figcaption{font-size:14px;margin-bottom:8px;color:#d8e6ec;display:flex;align-items:center;justify-content:space-between}
+.spectrum{display:inline-block;width:75px;height:7px;border-radius:7px;background:linear-gradient(90deg,#2d519b,#21cccb,#ffe968,#ee422a);margin:0 6px}
+.legend{justify-content:space-between;font-size:13px;flex-wrap:wrap;color:#b8cedb}
+#truth{background:#264253;color:white;padding:5px 10px;border-radius:5px}
+.preset button{font-size:13px;padding:5px 10px}
+.model{padding:16px 0 14px;border-bottom:1px solid #e2eaee;--accent:#366ab2}.model:nth-child(3){--accent:#008477}
+.model strong{font-size:18px}.model b{font-size:22px;color:var(--accent)}.model em{font-size:13px;font-style:normal;background:#eaf6f0;padding:4px 8px;border-radius:5px;color:#166d51}.model em.bad{background:#fff0e5;color:#9f450c}
+.track{height:10px;background:#e9eff4;position:relative;border-radius:6px;margin:8px 0 14px}
+.track div{background:var(--accent);height:100%;border-radius:5px;transition:width .23s}
+.track i{width:2px;height:18px;background:#142b3d;position:absolute;top:-4px}
+input[type=range]{accent-color:var(--accent);width:100%;min-width:55px;cursor:pointer}
+.model label{flex:1;white-space:nowrap;gap:8px;font-size:14px}
+#explain{margin-top:13px;color:#405d6d;font-size:14px}
+.summary{margin-top:16px;padding:16px 22px}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;margin-top:7px}td,th{padding:6px 8px}td{font-weight:600;border-top:1px solid #e4ecef}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#597080;font-weight:500}
+footer{font-size:13px;color:#536b7b;padding:13px 0 19px}#status{color:#036b62}a{color:#057268}
+@media(max-height:830px) and (min-width:1061px){header>div{height:58px}section,.summary{padding:14px 18px}nav{padding:12px 0}.model{padding:10px 0}.summary{margin-top:12px}td,th{padding:4px}footer{padding:9px 0}.imgs{margin:8px 0}canvas,.imgs img{max-width:33vh}}
+@media(max-width:1060px){.workspace{grid-template-columns:1fr}header small{display:none}.summary{overflow:auto}table{min-width:610px}.bar,footer{flex-wrap:wrap}h1{font-size:18px}}
+@media(max-width:560px){section,.summary{padding:13px}.imgs{gap:6px}figcaption small,header .logo{display:none}.examples button{font-size:12px;padding:6px}.group{gap:5px}nav{padding:12px 0}.model .bar{gap:4px}}
+@media(max-height:800px) and (min-width:1061px){header>div{height:50px}h1{font-size:20px}nav{padding:8px 0}section,.summary{padding:10px 15px}.model{padding:6px 0}#explain{margin-top:7px}#effect{margin-top:5px!important;padding:6px 9px!important}.summary{margin-top:9px}table{margin-top:3px}.imgs{margin:5px 0}canvas,.imgs img{max-width:32vh}footer{padding:6px 0}.viewer small{margin-top:2px!important}.track{margin:5px 0 10px}.model b{font-size:19px}.model strong{font-size:16px}}
+</style><style>
+#context{margin:0 0 12px;padding:12px 16px;background:#e6f1f7;color:#173e5b;border-left:4px solid #275e86;line-height:1.5}
+#context.caution{background:#fff2dc;border-color:#a15814;color:#723c09}
+#context strong{margin-right:12px}
+#context span{font-size:14px}
+#mode{padding:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#mode button.active{background:#095e60;color:white}
+#mode small{flex:1;min-width:215px;color:#224964}
+.focused .model .small{color:#456074}
+.model em.check{color:#774212;background:#ffefd4}
+.model .rawval{font-weight:400;color:#465e74;font-size:13px}
+#report{margin:12px 0;padding:14px 18px;background:white;border:1px solid #d6e1e9;font-size:14px;line-height:1.7}
+#report summary{cursor:pointer;color:#164b70;font-weight:700}
+#report p{margin:5px 0}
+#context{overflow-wrap:anywhere}
+#truth{white-space:nowrap}
+@media(min-width:1100px){main{padding-top:0}nav{padding:9px 0}.viewer .frame img,.viewer .frame canvas{object-fit:contain;width:100%;height:clamp(200px,28vh,285px)} #mode{padding:2px 0 9px}.summary{margin-top:10px}}
+</style><style>
+main.mask .model .track,main.mask .model .small,main.mask .model b,main.mask .model .flex{display:none}
+main.mask .model{padding:15px 0}
+#showScores{padding:5px 12px;margin-top:6px;font-size:14px}
+#showScores[hidden],button[hidden]{display:none!important}
+#context{line-height:1.6}
+@media(min-width:1100px){.viewer .frame img,.viewer .frame canvas{width:100%;height:clamp(210px,28vh,280px);object-fit:contain}}
+</style><style>
+[hidden]{display:none!important}
+#scoreView {padding:18px 0 0}
+#scoreView p {font-size:14px;color:#bfd5e0;line-height:1.6}
+#scoreView h3 {margin:0 0 6px; font-size:16px; font-weight:500; color:#a1d8e9}
+#scoreView h3 em {color:white;background:none;font-size:17px;font-style:normal}
+#scoreView table {min-width:0;font-size:16px; margin:10px 0 14px}
+#scoreView th, #scoreView td {color:#d0e1e8;border-color:#345062;padding:10px 6px;font-size:14px}
+#scoreView td {font-size:20px; font-variant-numeric:tabular-nums}
+#scoreView td:nth-child(1) {font-size:14px}
+#scoreView .diag {color:#77e2d1}
+#scoreView .err {color:#ffc979}
+#scoreView td.highlight {background:#25445d;box-shadow:inset 0 -2px currentColor}
+#scoreView .info {margin-top:16px;color:#c1d5df;line-height:1.6}
+#scoreView .sample {font-size:14px;color:white}
+#scoreView b {color:#7ce3df}
+.viewer.noMedia .imgs,.viewer.noMedia .legend,.viewer.noMedia>small {display:none}
+.viewer.noMedia #scoreView {display:block}
+#scoreView {display:none}
+@media(max-width:700px){#scoreView table{width:100%}#scoreView td{font-size:16px}#scoreView td:nth-child(1){font-size:13px}main .viewer h2{font-size:16px}}
+</style></head><body>
+<header><div><div class="flex"><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 12V4h9M28 4h9v8M3 28v8h9m16 0h9v-8M20 6v10l-6 6m6-6 6 6M15 12C8 13 5 32 11 31l5-2q2-1 1-5m8-12c7 1 10 20 4 19l-5-2q-2-1-1-5"/></svg><h1>胸片分类实验室</h1><small>PneumoniaMNIST  /  分类与校准</small></div>
+<div class="flex"><small class="dot">本机推理　CPU　种子 42</small><button id="exit">结束演示</button></div></div></header>
+<main><nav><form class="group" id="select"><label class="id">测试编号 #<input id="id" aria-label="原测试编号" type="number" min="0" max="623" value="28" required></label><button class="primary">查看结果</button><button type="button" id="random">随机抽取</button><button type="button" id="choose">导入图片</button><input type="file" id="file" hidden accept="image/png,image/jpeg"></form>
+<div class="group examples"><button data-id="3">正常</button><button data-id="0">肺炎</button><button data-id="1">1 号</button><button data-id="28">28 号</button><button data-id="83">83 号</button><button id="versus">83 / 88 对照</button></div></nav>
+<div id="mode"><button id="improved" class="active">新版 · 验证集校准</button><button id="legacy">原始模型 · 64 像素</button><small id="modeNote"></small></div>
+<div id="context" role="status" aria-live="polite"></div><div class="workspace"><section class="viewer"><div class="bar"><h2 id="title">正在读取图像</h2><span id="truth"></span></div>
+<div id="scoreView">
+<h3>混淆矩阵　<em id="matrixCaption"></em></h3>
+<p>每一行是真实标签，每一列是预测结果。高亮格标出当前样本。</p>
+<table><thead><tr><th>621 张测试图</th><th>预测正常</th><th>预测肺炎</th></tr></thead>
+<tbody><tr><td>真实正常</td><td class="diag"></td><td class="err"></td></tr>
+<tr><td>真实肺炎</td><td class="err"></td><td class="diag"></td></tr></tbody></table>
+<p class="sample" id="sampleText"></p>
+<p class="info">此处回放保存的逐图得分。移动右侧滑块，观察误报和漏报怎样变化。原始图像和 Grad-CAM 需在本地加载数据与模型。</p></div>
+<div class="imgs"><figure><figcaption>输入胸片<small id="shape">128 × 128 灰度</small></figcaption><div class="frame"><img id="raw" alt="输入图像"></div></figure>
+<figure><figcaption>CNN 响应区域<small>Grad-CAM</small></figcaption><div class="frame"><canvas id="cam" width="64" height="64"></canvas></div></figure></div>
+<div class="legend"><label class="flex">叠加透明度<input aria-label="热力图透明度" type="range" id="opacity" min="0" max="100" value="68" style="width:94px"></label><span>低响应<i class="spectrum"></i>高响应</span></div>
+<small style="margin-top:9px">颜色按单张图归一化，仅表示肺炎类别的相对响应，不能确定病灶位置。</small></section>
+<section><div class="bar"><h2>模型得分</h2><div class="group preset"><button data-t="tuned">验证阈值</button><button data-t="default" class="active">0.50</button><button data-t="youden">约登指数</button><button data-t="high">高灵敏度</button></div></div>
+<div class="model"></div><div class="model"></div><button id="showScores" hidden>展开研究得分</button><p id="explain"></p><p id="effect" style="margin-top:12px;padding:10px 12px;border-radius:6px;color:#125553;background:#edf8f6;font-size:14px"></p></section></div>
+<section class="summary"><div class="bar"><h2>阈值对测试结果的影响</h2><small>去重后 621 张　正常 234 张　肺炎 387 张</small></div><table><thead><tr><th>模型</th><th>阈值</th><th>误报</th><th>漏报</th><th>准确率</th><th>灵敏度</th><th>特异度</th><th>肺炎 F1</th></tr></thead><tbody></tbody></table></section>
+<details id="report"><summary>外部验证与复核规则</summary><div id="rtext"></div></details><footer><span id="status" role="status"></span><span>儿童胸片分类　仅供教学与研究，不用于临床诊断。</span></footer></main>
+<dialog id="pair" aria-label="83 号和 88 号阈值对照">
+<div class="pairHead bar"><div><h2>同一条分界线，两张胸片</h2><div id="sourceMode"></div></div><button id="back">返回单张</button></div>
+<div id="pairControls" class="bar"><div class="group"><b>CNN 阈值</b><output id="pairT">0.50</output><input aria-label="对照阈值" id="pt" type="range" min="1" max="99" value="50"></div>
+<div class="group"><button data-pair="50">默认 0.50</button><button data-pair="79">高灵敏度 0.79</button><button data-pair="44">约登指数 0.44</button></div></div>
+<div id="pairs"></div>
+<div id="pBottom"><div class="bar"><h2>621 张测试图</h2><div class="group" id="pStats"></div></div>
+<p id="pairCaption" aria-live="polite"></p></div>
+</dialog>
+<style>
+#versus{background:#125c76;color:white;border-color:#125c76;font-weight:600}#versus:hover{background:#0d465e}
+#pair{width:min(1150px,96vw);max-width:96vw;max-height:96vh;border:none;border-radius:14px;padding:0;color:#173449;box-shadow:0 22px 70px #0c203954;overflow:auto}
+#pair::backdrop{background:rgba(6,23,38,.72)}
+.pairHead{background:#102b3d;color:#fff;padding:16px 26px}.pairHead h2{font-size:25px}.pairHead button{color:#16364c}.pairHead #sourceMode{font-size:14px;color:#c5e0e8}
+#pairControls{padding:16px 26px;background:#eff5f6}#pt{accent-color:#10786b;width:180px}#pairT{color:#086e67;font-weight:bold;font-size:24px;min-width:52px}
+#pairs{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:20px 26px}
+.pcs{display:flex;gap:22px;align-items:center}.pcs img{width:min(16vw,215px);border-radius:5px;display:block}.pcs .pd{flex:1;min-width:0}.pcs h3{font-size:22px;margin:0 0 12px}
+.pcs .pscore{font-size:29px;font-weight:700;line-height:1.2;color:#133449}.pcs .track{--accent:#1d8092;margin:12px 0 18px}.pcs .track i{background:#b36a12;width:3px;height:22px;top:-6px;transition:left .19s}
+#pair .res{padding:6px 10px;color:#056251;background:#e6f5f1;font-size:18px;font-weight:bold;text-align:center;border-radius:5px}#pair .res.wrong{background:#ffedde;color:#a13d17}
+#pBottom{margin:0 26px;padding:13px 0 20px;border-top:1px solid #bed0d7}
+#pStats{gap:28px;font-size:18px}#pStats b{font-size:25px;color:#153a56}
+#pairCaption{margin-top:10px;background:#edf5f7;padding:9px 15px;font-size:17px}
+@media(max-width:1060px){#pairs{gap:16px}.pcs img{width:14vw}.pcs{gap:12px}.pcs h3{font-size:17px}.pcs .res{font-size:15px}#pt{width:125px}}
+@media(max-width:780px){#pairs{grid-template-columns:1fr}.pcs img{width:32vw}.pairHead h2,#pStats b{font-size:19px}#pStats,#pairCaption{font-size:14px}#pairControls button{padding:4px 6px;font-size:13px}#pStats{gap:12px}}
+</style>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)], pct=x=>(100*x).toFixed(2)+'%', labels=['正常','肺炎'],names=['RFF-SVM','ResSE-CNN'];
+let info,cur,original,ts=[.5,.5],seq=0,enhanced=true;
+function switchModel(up){
+ enhanced=up;
+ $('#improved').classList.toggle('active',up);$('#legacy').classList.toggle('active',!up);
+ $('#modeNote').textContent=up?'SVM 64 × 64，CNN 128 × 128。初始阈值由验证集选择。':'原 36 组实验，种子 42。两模型均输入 64 × 64。';
+ $('#shape').textContent=up?'CNN 输入 128 × 128':'64 × 64 灰度';
+ $('#raw').alt='输入胸片';
+ all('[data-t]').forEach(b=>b.hidden=up?['youden','high'].includes(b.dataset.t):b.dataset.t==='tuned');
+ if(!info)return;
+ ts=up?[...info.tuned]:[.5,.5];
+ if(original)render(original);
+ update(up?'tuned':'default')
+}
+$('#showScores').onclick=()=>{
+ let masked=$('main').classList.toggle('mask');
+ $('#showScores').textContent=masked?'展开研究得分':'收起研究得分'
+}
+function render(v){
+ $('main').classList.toggle('mask',v.label===null);
+ $('#showScores').hidden=v.label!==null;
+ $('#showScores').textContent='展开研究得分';
+ cur={...(enhanced?v.new:v),label:v.label,id:v.id};
+ const replay=!cur.cam;
+ $('.viewer').classList.toggle('noMedia',replay);
+ if(!replay){$('#raw').onload=draw;$('#raw').src=cur.img}
+ $('.dot').textContent=(replay?'得分回放':'本机推理　CPU')+'　种子 42';
+ $('#id').value=v.id===null?'':v.id;
+ $('#title').textContent=v.id===null?'外部导入 · 居中裁剪':'测试胸片 #'+String(v.id).padStart(3,'0')+(!info.ids.includes(v.id)?'（重复样本）':'');
+ $('#truth').textContent=v.label===null?'无真实标签':'真实标签　'+labels[v.label];
+ update()
+}
+function advice(){
+ const local=cur.label===null,o=original.distance>info.limit;
+ let flags=[];
+ if(local)flags.push('外部图片没有可核验的标签，暂停自动判类');
+ if(original.low)flags.push('尺寸、长宽比或灰度变化异常');
+ if(o)flags.push('与训练图外观差异较大');
+ const near=cur.scores.map((p,j)=>Math.abs(p-ts[j])<=.05?names[j]:'').filter(Boolean)
+ if(near.length)flags.push(near.join('、')+' 得分接近阈值');
+ const notice=$('#context');notice.classList.toggle('caution',!!flags.length);
+ notice.replaceChildren();let b=document.createElement('strong'),t=document.createElement('span');
+ b.textContent=flags.length?'建议复核':'课程演示';
+ t.textContent=(flags.length?flags.join('。')+'。':'未触发外观或临界分数提示，模型仍可能出错。')+'外观距离 '+original.distance.toFixed(3)+'，参考上限 '+info.limit.toFixed(3)+'。得分不能当作个人患病概率。';
+ notice.append(b,t)
+}
+$('#improved').onclick=()=>switchModel(true);$('#legacy').onclick=()=>switchModel(false);
+switchModel(true);
+const status=t=>$('#status').textContent=t;
+all('.model').forEach((el,j)=>{
+ el.innerHTML='<div class="bar"><strong>'+names[j]+'</strong><em></em></div><div class="bar"><span class="small">肺炎分类得分</span><b>…</b></div><div class="track"><div></div><i></i></div><div class="flex"><label class="flex">阈值 <output>0.50</output><input aria-label="'+names[j]+' 阈值" type="range" min="0.1" max="99.9" step="0.1" value="50"></label><small></small></div>';
+ el.querySelector('input').oninput=e=>{ts[j]=e.target.value/100;update('custom')};
+})
+function update(mode){
+ if(!info)return;
+ if(mode)all('[data-t]').forEach(el=>el.classList.toggle('active',el.dataset.t===mode));
+ let rows='',pred=[],counts=[];
+ all('.model').forEach((el,j)=>{
+   const get=s=>el.querySelector(s),t=ts[j];get('input').value=t*100;get('output').textContent=t.toFixed(3);
+   if(cur){
+     let p=cur.scores[j],cls=+(p>=t),ok=cls===cur.label;
+     pred.push(cls);get('b').textContent=pct(p);get('em').textContent=cur.label===null?'待复核 · 不判类':labels[cls]+(ok?'　正确':'　错误');
+     get('.small').textContent=enhanced?'校准分数（映射前 '+pct(cur.raw[j])+'）':'原模型肺炎分类得分';
+     get('em').className=cur.label===null?'check':!ok?'bad':'';
+     get('.track div').style.width=pct(p);get('i').style.left=pct(t);
+     get('small').textContent=cur.ms?cur.ms[j].toFixed(2)+' ms':'已存得分';
+   }
+   let fp=0,fn=0;
+   (enhanced?info.cal:info.scores)[j].forEach((p,i)=>{if(info.y[i]===0&&p>=t)fp++;if(info.y[i]===1&&p<t)fn++});
+   counts.push([fp,fn]);let tp=387-fn;rows+='<tr>'+[names[j],t.toFixed(3),fp,fn,pct(1-(fp+fn)/621),pct(tp/387),pct(1-fp/234),pct(2*tp/(2*tp+fp+fn))].map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+ });
+ $('.summary tbody').innerHTML=rows;
+ if(cur&&!cur.cam){
+   const j=1,[fp,fn]=counts[j],arr=[234-fp,fp,fn,387-fn];
+   $('#matrixCaption').textContent=names[j]+'  /  '+(enhanced?'校准后':'原始');
+   all('#scoreView tbody td:not(:first-child)').forEach((td,n)=>{
+     td.textContent=arr[n];
+     td.classList.toggle('highlight',n===cur.label*2+pred[j]);
+   });
+   $('#sampleText').textContent='当前 CNN '+(cur.label===pred[j]?'判对':pred[j]?'误报':'漏报')+'。全组误报 '+fp+' 张，漏报 '+fn+' 张。'
+ }
+
+ const diff=(a,b)=>a===b?'相同':(a>b?'多 '+(a-b)+' 张':'少 '+(b-a)+' 张');
+ $('#effect').textContent='当前阈值下，CNN 比 SVM 误报'+diff(counts[1][0],counts[0][0])+'，漏报'+diff(counts[1][1],counts[0][1])+'。';
+ if(cur){
+   advice();
+   $('.primary').textContent=cur.cam?'开始预测':'查看结果';status(cur.cam?'CPU 推理。计时不含热图和界面，外部图片只在本机处理。':'逐图得分回放。运行 python setup_demo.py 准备实时推理。')
+ }
+ $('#explain').textContent=cur?.label===null?'未验证来源和标签，保留模型输出供研究。下表只统计内部测试图。':(pred.length?(pred[0]===pred[1]?'两个模型判断一致。':'两个模型判断不同。'):'')+'得分达到阈值就判为肺炎。拖动滑块可同时查看单张预测与下方整组统计的变化。';
+}
+function draw(){
+ if(!cur)return;
+ let ctx=$('#cam').getContext('2d');ctx.drawImage($('#raw'),0,0,64,64);
+ let img=ctx.getImageData(0,0,64,64),arr=atob(cur.cam),c=[[45,81,155],[33,204,203],[255,233,104],[238,66,42]];
+ for(let i=0;i<4096;i++){
+   let k=arr.charCodeAt(i)/255,j=Math.min(2,Math.floor(3*k)),s=3*k-j,a=+$('#opacity').value/100*(.08+.92*Math.sqrt(k));
+   for(let h=0;h<3;h++)img.data[4*i+h]=(1-a)*img.data[4*i+h]+a*((1-s)*c[j][h]+s*c[j+1][h]);
+ }
+ ctx.putImageData(img,0,0);
+}
+async function predict(i,file){
+ let token=++seq;
+ status('正在读取…');$('#context').textContent='请等待结果更新。';
+ try{
+   let r=await (file?fetch('/image',{method:'POST',body:file,headers:{'X-Demo':'1'}}):fetch('/predict?id='+i)),v=await r.json();
+   if(token!==seq)return;
+   if(v.error){status(v.error);$('#context').textContent='图片读取失败，下面保留上一次结果。';return}
+   if(v.img){let im=new Image();im.src=v.img;await im.decode();if(token!==seq)return}
+   original=v;render(v);
+ }catch(e){$('#context').textContent='本次预测未完成，下面保留上一次结果。';status('无法完成推理，请检查本地服务或重新启动演示。')}
+}
+$('#opacity').oninput=draw;
+$('#id').oninput=()=>{seq++};$('#select').onsubmit=e=>{e.preventDefault();if($('#id').value!=='')predict(+$('#id').value)};
+$('#random').onclick=()=>{if(info)predict(info.ids[Math.floor(Math.random()*info.ids.length)])};
+all('[data-id]').forEach(el=>el.onclick=()=>predict(+el.dataset.id));
+all('[data-t]').forEach(el=>el.onclick=()=>{if(!info)return;ts=el.dataset.t==='tuned'?[...info.tuned]:info.thresholds.map(r=>r[el.dataset.t]);update(el.dataset.t)});
+$('#choose').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{let f=e.target.files[0];if(f){if(f.size>12582912)status('请选择 12 MB 以内的图片');else predict(null,f)}e.target.value=''};
+$('#exit').onclick=async()=>{await fetch('/exit',{method:'POST',headers:{'X-Demo':'1'}});$('main').innerHTML='<h2 style="padding:46px 0">本地服务已关闭，可以关闭此页面。</h2>';$('#exit').remove()};
+fetch('/info').then(r=>r.json()).then(x=>{info=x;$('.primary').textContent=x.live?'开始预测':'查看结果';$('#choose').hidden=!info.live;switchModel(true);predict(28);
+ let e=x.external;$('#rtext').innerHTML='<p>独立 NIH ChestMNIST 测试子集（弱标签），肺炎标记 242 张，14 项全零 11,928 张。全零不能等同医生确认正常。</p><p>改进模型，种子 42。'+['SVM','CNN'].map(n=>n+' 相对标签的误报 '+e[n].fp+' 张、漏报 '+e[n].fn+' 张、AUC '+e[n].auc.toFixed(3)).join('。')+'。外部表现不能用内部准确率替代。儿童验证集拟合的概率映射在 NIH 上校准误差较高。另行拟合的 NIH 映射只用于统计研究。</p><p>外观距离取标准化缩略图与训练参考库最近 5 张的平均距离。上限由阈值验证集的第 95 百分位确定。得分距所选阈值不超过 0.05 也提示复核。提示不改变整批统计，无法识别所有异常输入。</p>';}).catch(()=>status('本地服务已停止，请重新启动演示。'))
+
+let both=[],pairBusy=false;
+function paintPair(){
+ if(both.length!==2)return;
+ const t=+$('#pt').value/100;
+ $('#pairT').textContent=t.toFixed(2);
+ all('[data-pair]').forEach(e=>e.classList.toggle('active',+e.dataset.pair===+$('#pt').value));
+ all('.pcs').forEach((card,i)=>{
+   const {score,label}=both[i], cls=+(score>=t),ok=cls===label;
+   card.querySelector('i').style.left=pct(t);
+   const res=card.querySelector('.res');
+   res.classList.toggle('wrong',!ok);
+   res.textContent='判为'+labels[cls]+' · '+(ok?'正确':cls?'误报':'漏报');
+ });
+ let fp=0,fn=0;
+ info.scores[1].forEach((p,i)=>{if(p>=t&&!info.y[i])fp++;if(p<t&&info.y[i])fn++});
+ $('#pStats').innerHTML='<span>误报 <b>'+fp+'</b> 张</span><span>漏报 <b>'+fn+'</b> 张</span><span>准确率 <b>'+pct(1-(fp+fn)/621)+'</b></span>';
+ $('#pairCaption').textContent=t===.79?'与 0.50 相比，误报少了 24 张，漏报多了 6 张。第 83 号改判正确，第 88 号却漏报了。':t===.5?'两张图的得分都超过 50%。第 83 号误报，第 88 号判断正确。':t===.44?'此时测试集漏报为零，但有 70 张正常图被判为肺炎。阈值由验证集选定。':'竖线表示当前阈值。肺炎得分达到阈值时判为肺炎。拖动滑块不会改变模型得分。';
+}
+$('#versus').onclick=async()=>{
+ if(!info||pairBusy)return;
+ pairBusy=true;$('#versus').disabled=true;
+ try{
+  both=await Promise.all([83,88].map(async id=>{
+   const v=await (await fetch('/predict?id='+id)).json();
+   return {id,img:v.img,score:v.scores[1],label:v.label};
+  }));
+  $('#sourceMode').textContent=(info.baseline_live?'本机实时推理':'离线回放 · 已保存得分')+'　原始 CNN · 种子 42 · 独立于主界面';
+  $('#pairs').innerHTML=both.map(v=>'<article class="pcs">'+(v.img?'<img alt="第 '+v.id+' 号胸片" src="'+v.img+'">':'')+'<div class="pd"><h3>#'+v.id+'　真实标签 '+labels[v.label]+'</h3><div class="small">肺炎分类得分</div><div class="pscore">'+pct(v.score)+'</div><div class="track"><div style="width:'+pct(v.score)+'"></div><i></i></div><div class="res"></div></div></article>').join('');
+  $('#pt').value=50;paintPair();$('#pair').showModal();
+ }catch(err){status('无法读取两张图，请检查本地服务。')}
+ finally{pairBusy=false;$('#versus').disabled=false}
+};
+$('#pt').oninput=paintPair;
+all('[data-pair]').forEach(e=>e.onclick=()=>{$('#pt').value=e.dataset.pair;paintPair()});
+$('#back').onclick=()=>$('#pair').close();
+</script></body></html>
