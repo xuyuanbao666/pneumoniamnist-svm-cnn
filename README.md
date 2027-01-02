@@ -1,14 +1,31 @@
-# 胸片分类实验室
+<h1 align="center">胸片分类实验室 · PneumoniaMNIST</h1>
 
-**PneumoniaMNIST · RFF-SVM 与 ResSE-CNN 的对比、概率校准和外部验证**
+<p align="center">同一批测试图，误报减少了，漏报会怎样变化？对比 RFF-SVM 和 ResSE-CNN，回放阈值并检查外部表现。</p>
 
-同一批 621 张测试图，怎样在减少误报的同时看清漏报的代价？本项目从 36 组训练规模实验出发，另做 6 组补充训练。你可以用浏览器拖动阈值，查看每张图的分类变化和整批混淆矩阵，也可以在本地用 PyTorch 运行两个分类器。
-
-[快速启动](#快速启动) · [实验结果](#实验结果) · [复现指南](docs/reproduce.md) · [数据来源](docs/data.md) · [模型权重](https://github.com/xuyuanbao666/pneumoniamnist-svm-cnn/releases/tag/v1.0.0) · [English](docs/english.md)
+<p align="center">
+  <a href="https://github.com/xuyuanbao666/pneumoniamnist-svm-cnn/releases/tag/v1.0.0">模型权重</a> &nbsp;·&nbsp; <a href="docs/reproduce.md">复现指南</a> &nbsp;·&nbsp; <a href="docs/data.md">数据说明</a> &nbsp;·&nbsp; <a href="upgrade/results_verified.csv">指标表</a> &nbsp;·&nbsp; <a href="README.en.md">English</a>
+</p>
 
 > **仅供机器学习教学和研究。** 模型分数不能解释为个人患病概率，Grad-CAM 不能确认病灶。请勿将本项目用于医疗决策，也请勿在 Issue、提交或截图中附带个人影像和身份信息。
 
-![种子 42 的本地得分回放，包含实时更新的混淆矩阵和两种模型的分类阈值](docs/score-replay.png)
+<p align="center">
+  <a href="upgrade/results_verified.csv"><img src="docs/readme/errors.svg" width="100%" alt="种子 42 下的内部测试对比。原版 CNN 误报 65、漏报 1，新版误报 31、漏报 13。"></a>
+</p>
+
+固定种子 42，在同一批 **621 张内部测试图** 上，原版 CNN 的误报为 65 张、漏报为 1 张。新版的误报降到 31 张，漏报增至 13 张。训练样本、图像预处理和决策规则都有调整，不能把差异全部归因于阈值。可查看 [逐项指标](upgrade/results_verified.csv)。
+
+## 选择复现路径
+
+| 目标 | 准备 | 入口 |
+| --- | --- | --- |
+| 操作阈值，查看混淆矩阵 | Python 和 NumPy | `python demo.py --replay` |
+| 从已有分数核算结果 | 无需 GPU 或原始影像 | `python verify_study.py` |
+| 运行模型和观察 Grad-CAM | 安装依赖、准备权重和对应数据 | [推理资源准备脚本](setup_demo.py) |
+| 复现 36 组主实验与 6 组补充训练 | 核对数据来源、划分和随机种子 | [复现指南](docs/reproduce.md) |
+
+<p align="center">
+  <a href="docs/reproduce.md"><img src="docs/score-replay.png" width="90%" alt="本机得分回放。调整两种分类器的阈值，观察混淆矩阵。"></a>
+</p>
 
 ## 快速启动
 
